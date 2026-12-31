@@ -9,7 +9,23 @@ const LIVES = 3;
 // ---------- Music data ----------
 const NOTES = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const BASE_FREQ = { C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392.00, A: 440.00, B: 493.88 };
-const NOTE_COLORS = { C: '#ff6b6b', D: '#ffa94d', E: '#fcc419', F: '#69db7c', G: '#38d9a9', A: '#4dabf7', B: '#9775fa' };
+// Sticker palette — matches the printed Kids Color-Coded Songbook dots so the
+// on-screen circles and the stickers on the real keyboard are the same colour.
+const NOTE_COLORS = { C: '#e8364f', D: '#f0821a', E: '#f2b705', F: '#1aa345', G: '#1f6fd4', A: '#8b3fd4', B: '#e0529c' };
+const NOTE_COLOR_NAMES = { C: 'Red', D: 'Orange', E: 'Yellow', F: 'Green', G: 'Blue', A: 'Purple', B: 'Pink' };
+// Right hand in Middle C position: thumb on C, pinky on G, pinky reaches up to A.
+const FINGERS = { C: 1, D: 2, E: 3, F: 4, G: 5, A: 5, B: 5 };
+const FINGER_NAMES = { 1: 'Thumb', 2: 'Index', 3: 'Middle', 4: 'Ring', 5: 'Pinky' };
+
+// Guitar: one-finger chord shapes on the bottom 3 strings (G–B–e).
+const CHORDS = {
+  C:  { color: '#e8364f', colorName: 'Red',    spot: '2nd string, 1st fret' },
+  G:  { color: '#1f6fd4', colorName: 'Blue',   spot: '1st string, 3rd fret' },
+  G7: { color: '#1f6fd4', colorName: 'Blue',   spot: '1st string, 1st fret' },
+  F:  { color: '#1aa345', colorName: 'Green',  spot: '2nd string 1st fret + 3rd string 2nd fret' },
+  Em: { color: '#f0821a', colorName: 'Orange', spot: 'Open — no fingers!' },
+  Am: { color: '#8b3fd4', colorName: 'Purple', spot: '2nd string 1st fret + 3rd string 2nd fret' },
+};
 // Extended piano range: 3 octaves (C3 to C6)
 const PIANO_KEYS = [
   ...NOTES.map((n) => n + '3'),
@@ -140,6 +156,130 @@ const SONGS = {
     noteGap: 0.8,
   },
 };
+
+// ---------- Kids songbook (ages 4–7) ----------
+// Each line is written as space-separated cells: NOTE:syllable[@chord]
+// "–" as a syllable means "hold the last word" — the dot still gets tapped.
+function parseLine(src) {
+  return src.trim().split(/\s+/).map((cell) => {
+    const [head, chord] = cell.split('@');
+    const [note, syl] = head.split(':');
+    return { note: /\d/.test(note) ? note : note + '4', syl: syl.replace(/_/g, ' '), chord: chord || null };
+  });
+}
+
+const KID_SONGBOOK_SRC = {
+  twinkle: {
+    name: 'Twinkle, Twinkle, Little Star', icon: '⭐', bpm: 90, beats: 4,
+    tip: 'Keep fingers curved like you are holding a bubble. Hold the last dot of each line for two slow beats.',
+    strum: 'Four slow down-strums on every chord. Thumb relaxed behind the neck!',
+    lines: [
+      { l: 'C:Twin@C C:kle G:twin G:kle A:lit@F A:tle G:star@C' },
+      { l: 'F:How@F F:I E:won@C E:der D:what@G D:you C:are@C' },
+      { l: 'G:Up@C G:a F:bove@F F:the E:world@C E:so D:high@G' },
+      { l: 'G:Like@C G:a F:dia@F F:mond E:in@C E:the D:sky@G' },
+      { l: 'C:Twin@C C:kle G:twin G:kle A:lit@F A:tle G:star@C' },
+      { l: 'F:How@F F:I E:won@C E:der D:what@G D:you C:are@C' },
+    ],
+  },
+  mrsun: {
+    name: 'Mr. Sun, Sun, Mr. Golden Sun', icon: '☀️', bpm: 100, beats: 4,
+    tip: 'A great warm-up. Sing the words while your fingers walk gently up and down the keys.',
+    strum: 'Only two chords — Red C and Blue G7. Perfect for practising smooth switches.',
+    lines: [
+      { l: 'C:Oh@C E:Mis G:ter G:Sun G:Sun F:Mis E:ter D:Gol C:den C:Sun' },
+      { l: 'D:Please@G7 E:shine F:down F:on E:me D:– C:–@C' },
+      { l: 'C:Oh@C E:Mis G:ter G:Sun G:Sun F:Mis E:ter D:Gol C:den C:Sun' },
+      { l: 'D:Hid@G7 E:ing F:be G:hind F:a E:tree D:– C:–@C' },
+      { l: 'C:These@C E:lit G:tle G:chil G:dren F:are E:ask D:ing C:you' },
+      { l: 'D:To@G7 E:please F:come F:out E:so D:we C:can C:play@C C:with C:you' },
+      { l: 'C:Oh@C E:Mis G:ter G:Sun G:Sun F:Mis E:ter D:Gol C:den C:Sun' },
+      { l: 'D:Please@G7 E:shine F:down G:on F:me E:– D:– C:–@C' },
+    ],
+  },
+  sunshine: {
+    name: 'You Are My Sunshine', icon: '🌞', bpm: 95, beats: 3,
+    tip: 'Stays right inside the C–A sticker keys. Play slowly and smile while you sing!',
+    strum: 'Sway side to side. Strum gently on the word where each colour badge appears.',
+    lines: [
+      { l: 'C:You F:are G:my A:sun@C A:shine' },
+      { l: 'G:my A:on G:ly F:sun F:shine' },
+      { l: 'F:You G:make A:me A:hap@F A:py G:when F:skies F:are F:gray@C' },
+      { l: "F:You'll G:nev A:er@F A:know G:dear F:how F:much D:I D:love@C C:you" },
+      { l: "F:Please G:don't A:take@C G:my F:sun@G F:shine F:a C:way@C" },
+    ],
+  },
+  threebirds: {
+    name: 'Three Little Birds', icon: '🐦', bpm: 85, beats: 4,
+    tip: 'Tap a steady, happy reggae beat with your foot before you start the melody.',
+    strum: 'Bouncy reggae feel — tap your foot on 1-2-3-4 and strum softly on the colour beats.',
+    lines: [
+      { s: 'Chorus', l: "E:Don't@C E:wor D:ry C:a C:bout D:a E:thing E:– E:–" },
+      { l: "D:Cause E:ev F:ry@F F:lit E:tle D:thing C:gon C:na D:be E:al D:right@C C:–" },
+      { s: 'Verse', l: 'C:Rise@C D:up E:this E:morn E:in F:smiled G:with G:the G:ris F:in E:sun' },
+      { l: 'G:Three@G F:lit E:tle D:birds C:pitch D:by E:my E:door E:step' },
+      { l: 'E:Sing@C E:in D:sweet C:songs C:of D:mel E:o D:dies C:pure C:and C:true' },
+      { l: 'C:Say D:in E:This@G D:is C:my C:mes@F D:sage E:to D:you@C C:ou C:ou' },
+    ],
+  },
+  countonme: {
+    name: 'Count on Me', icon: '🤝', bpm: 100, beats: 4,
+    tip: 'The camp finale! Ages 4–6 play the melody while the older kids strum the chords.',
+    strum: 'Ages 7–10 strum Down-Down-Up. Ages 4–6 play Red C, Open Em and Purple Am down-strums.',
+    lines: [
+      { s: 'Verse 1', l: 'E:If@C E:you F:ev G:er G:find A:your G:self F:stuck E:in E:the D:mid D:dle C:of C:the C:sea@Em' },
+      { l: "C:I'll@Am D:sail E:the F:world E:to@G D:find@F C:you" },
+      { l: "E:If@C E:you F:ev G:er G:find A:your G:self F:lost E:in E:the D:dark D:and C:you C:can't C:see@Em" },
+      { l: "C:I'll@Am D:be E:the F:light E:to@G D:guide@F C:you" },
+      { s: 'Chorus', l: 'E:You E:can@C F:count G:on G:me' },
+      { l: "G:Like F:one@Em E:two D:three C:I'll@Am D:be@G E:there@F" },
+      { l: 'E:And E:I F:know@C G:when G:I G:need G:it' },
+      { l: "G:I F:can E:count@Em D:on C:you C:like D:four@Am E:three D:two D:you'll@G C:be@F C:there" },
+      { s: 'Ending', l: "C:Cause D:that's E:what@C G:friends G:are F:sup E:posed D:to C:do C:oh@Em C:yeah" },
+    ],
+  },
+  birthday: {
+    name: 'Happy Birthday to You', icon: '🎂', bpm: 100, beats: 3,
+    tip: 'Keep your fingers steady on Red C, and reach up to Purple A on the third line.',
+    strum: 'Count 1-2-3, 1-2-3 (waltz). Hold each chord for three smooth down-strums.',
+    lines: [
+      { l: 'C:Hap C:py D:Birth@C C:day F:to E:you@G7' },
+      { l: 'C:Hap C:py D:Birth@G7 C:day G:to F:you@C' },
+      { l: 'C:Hap C:py A:Birth@C F:day E:dear D:friend@F' },
+      { l: 'G:Hap G:py F:Birth@C C:day D:to@G7 C:you@C' },
+    ],
+  },
+  bus: {
+    name: 'The Wheels on the Bus', icon: '🚌', bpm: 110, beats: 4,
+    tip: 'Do the hand-rolling motions between verses! Once you know verse one, every verse uses the same notes.',
+    strum: 'Just two chords — Red C and Blue G7. Sing all your favourite verses with the same pattern.',
+    lines: [
+      { l: 'C:The F:wheels@C F:on F:the A:bus G:go F:round F:and F:round' },
+      { l: 'G:Round@G7 E:and C:round' },
+      { l: 'A:Round@C G:and F:round' },
+      { l: 'C:The F:wheels@C F:on F:the A:bus G:go F:round F:and F:round' },
+      { l: 'G:All@G7 C:through C:the F:town@C' },
+    ],
+  },
+  babyshark: {
+    name: 'Baby Shark', icon: '🦈', bpm: 115, beats: 4,
+    tip: 'Bounce one finger on Blue G for every "doo" and finish on Green F.',
+    strum: 'Fast down-strums on every "doo"! Shout the big finish on Red C.',
+    lines: [
+      { l: 'D:Ba@C E:by G:shark G:doo G:doo G:doo G:doo G:doo G:doo' },
+      { l: 'D:Ba@F E:by G:shark G:doo G:doo G:doo G:doo G:doo G:doo' },
+      { l: 'D:Ba@Am E:by G:shark G:doo G:doo G:doo G:doo G:doo G:doo' },
+      { l: 'G:Ba@G G:by F:shark@C' },
+    ],
+  },
+};
+
+const KID_SONGS = Object.fromEntries(
+  Object.entries(KID_SONGBOOK_SRC).map(([id, s]) => [
+    id,
+    { ...s, id, lines: s.lines.map((ln) => ({ section: ln.s || null, cells: parseLine(ln.l) })) },
+  ])
+);
 
 const UNITS = [
   {
@@ -1123,7 +1263,7 @@ function renderPiano() {
       </div>
     </div>
 
-    <p class="piano-note">🎵 Tap any key to play • 3-octave range • Play songs!</p>
+    <p class="piano-note">🎵 Tap any key to play. The small number on octave 4 is your finger — thumb is 1!</p>
 
     <div class="full-keyboard-container">
       <div class="keyboard-wrapper">
@@ -1136,6 +1276,7 @@ function renderPiano() {
             return octaveLabel + `
               <button class="full-key" data-n="${n}" style="--k:${NOTE_COLORS[baseNote]}" title="${n}">
                 <span class="key-label">${baseNote}<sub>${octaveNum}</sub></span>
+                ${octaveNum === 4 ? `<span class="key-finger">${FINGERS[baseNote]}</span>` : ''}
               </button>
             `;
           }).join('')}
@@ -1149,7 +1290,7 @@ function renderPiano() {
         <p class="range-text">3 Octaves: C3 to C6 (22 keys)</p>
         <div class="scale-notes">
           ${NOTES.map(n =>
-            `<span class="scale-note-ref" style="--k:${NOTE_COLORS[n]}">${n}</span>`
+            `<span class="scale-note-ref" style="--k:${NOTE_COLORS[n]}" title="${NOTE_COLOR_NAMES[n]} · ${FINGER_NAMES[FINGERS[n]]}">${n}</span>`
           ).join('')}
         </div>
       </div>
@@ -1194,19 +1335,6 @@ function renderPiano() {
   $('#scale').onclick = () => playSequence(['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'], 0.3);
   $('#arpeggio').onclick = () => playSequence(['C4', 'E4', 'G4', 'C5'], 0.4);
   $('#tune').onclick = () => playNote('A4', 0, currentInstrument);
-}
-
-function renderBadges() {
-  app.innerHTML = `
-    <h1 class="page-title">Badges</h1>
-    <p class="muted">${state.badges.length} of ${BADGES.length} unlocked</p>
-    ${BADGES.map((b) => {
-      const got = state.badges.includes(b.id);
-      return `<div class="badge ${got ? '' : 'locked'}">
-        <div class="icon">${got ? b.icon : '🔒'}</div>
-        <div><h4>${b.title}</h4><p>${b.desc}</p></div>
-      </div>`;
-    }).join('')}`;
 }
 
 function renderDashboard() {
@@ -1293,19 +1421,507 @@ function renderDashboard() {
       </div>
     ` : ''}
 
+    <div class="dashboard-section">
+      <h3>🏅 Badges — ${state.badges.length} of ${BADGES.length}</h3>
+      ${BADGES.map((b) => {
+        const got = state.badges.includes(b.id);
+        return `<div class="badge ${got ? '' : 'locked'}">
+          <div class="icon">${got ? b.icon : '🔒'}</div>
+          <div><h4>${b.title}</h4><p>${b.desc}</p></div>
+        </div>`;
+      }).join('')}
+    </div>
+
     <div class="dashboard-section muted">
       <p>Last activity: ${state.lastDay || 'Never'}</p>
     </div>
   `;
 }
 
+// ---------- Songbook (ages 4–7) ----------
+let songbookView = { id: null, instrument: 'piano', tempo: 1 };
+let playbackTimers = [];
+
+function stopPlayback() {
+  playbackTimers.forEach(clearTimeout);
+  playbackTimers = [];
+  document.querySelectorAll('.cell.active').forEach((el) => el.classList.remove('active'));
+}
+const later = (fn, ms) => playbackTimers.push(setTimeout(fn, ms));
+
+function renderSongbook() {
+  stopPlayback();
+  songbookView.id = null;
+  app.innerHTML = `
+    <h1 class="page-title">🎵 Our Songbook</h1>
+    <p class="muted big-sub">Pick a song. Every dot is a colour on your keyboard!</p>
+    <div class="kid-song-grid">
+      ${Object.values(KID_SONGS).map((s) => {
+        const noteTotal = s.lines.reduce((n, l) => n + l.cells.length, 0);
+        const chords = [...new Set(s.lines.flatMap((l) => l.cells.map((c) => c.chord)).filter(Boolean))];
+        return `<button class="kid-song-card" data-song="${s.id}">
+          <span class="kid-song-icon">${s.icon}</span>
+          <span class="kid-song-body">
+            <span class="kid-song-name">${s.name}</span>
+            <span class="kid-song-meta">${noteTotal} dots · ${chords.length} chord${chords.length === 1 ? '' : 's'}</span>
+          </span>
+          <span class="kid-song-chords">
+            ${chords.map((ch) => `<i style="--k:${CHORDS[ch].color}"></i>`).join('')}
+          </span>
+        </button>`;
+      }).join('')}
+    </div>
+
+    <div class="sticker-legend">
+      <h3>🎹 Your sticker colours</h3>
+      <div class="legend-row">
+        ${NOTES.slice(0, 6).map((n) => `
+          <div class="legend-item">
+            <span class="dot" style="--k:${NOTE_COLORS[n]}"><b>${n}</b><i>${FINGERS[n]}</i></span>
+            <span class="legend-name">${NOTE_COLOR_NAMES[n]}</span>
+            <span class="legend-finger">${FINGER_NAMES[FINGERS[n]]}</span>
+          </div>`).join('')}
+      </div>
+      <p class="legend-tip">The small number is which finger to use. Thumb is 1!</p>
+    </div>`;
+
+  document.querySelectorAll('.kid-song-card').forEach((b) => {
+    b.onclick = () => openKidSong(b.dataset.song);
+  });
+}
+
+function openKidSong(id) {
+  stopPlayback();
+  songbookView.id = id;
+  const song = KID_SONGS[id];
+  const isGuitar = songbookView.instrument === 'guitar';
+
+  app.innerHTML = `
+    <div class="kid-song-top">
+      <button class="icon-btn big-back" id="back">←</button>
+      <div class="kid-song-title">${song.icon} ${song.name}</div>
+    </div>
+
+    <div class="kid-toolbar">
+      <div class="seg" id="instrument-seg">
+        <button data-inst="piano" class="${isGuitar ? '' : 'on'}">🎹 Piano</button>
+        <button data-inst="guitar" class="${isGuitar ? 'on' : ''}">🎸 Guitar</button>
+      </div>
+      <div class="seg" id="tempo-seg">
+        <button data-tempo="0.6" class="${songbookView.tempo === 0.6 ? 'on' : ''}">🐢</button>
+        <button data-tempo="0.8" class="${songbookView.tempo === 0.8 ? 'on' : ''}">🚶</button>
+        <button data-tempo="1" class="${songbookView.tempo === 1 ? 'on' : ''}">🐇</button>
+      </div>
+    </div>
+
+    <p class="kid-tip">💡 ${isGuitar ? song.strum : song.tip}</p>
+
+    ${isGuitar ? renderChordKey(song) : ''}
+
+    <div class="kid-lines">
+      ${song.lines.map((line, li) => `
+        ${line.section ? `<div class="kid-section">${line.section}</div>` : ''}
+        <div class="kid-line" data-line="${li}">
+          <button class="line-play" data-line="${li}" aria-label="Play this line">▶</button>
+          <div class="cells">
+            ${line.cells.map((c, ci) => renderCell(c, li, ci, isGuitar)).join('')}
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <div class="kid-actions">
+      <button class="btn" id="play-song">▶ Play the whole song</button>
+      <button class="btn secondary" id="stop-song">■ Stop</button>
+    </div>`;
+
+  $('#back').onclick = () => renderSongbook();
+  $('#play-song').onclick = () => playKidSong(song);
+  $('#stop-song').onclick = () => stopPlayback();
+
+  document.querySelectorAll('#instrument-seg button').forEach((b) => {
+    b.onclick = () => { songbookView.instrument = b.dataset.inst; openKidSong(id); };
+  });
+  document.querySelectorAll('#tempo-seg button').forEach((b) => {
+    b.onclick = () => { songbookView.tempo = parseFloat(b.dataset.tempo); openKidSong(id); };
+  });
+  document.querySelectorAll('.line-play').forEach((b) => {
+    b.onclick = () => playKidLine(song, Number(b.dataset.line));
+  });
+  document.querySelectorAll('.cell').forEach((el) => {
+    el.onclick = () => {
+      playNote(el.dataset.note, 0, currentInstrument);
+      el.classList.add('poke');
+      setTimeout(() => el.classList.remove('poke'), 220);
+    };
+  });
+}
+
+function renderCell(c, li, ci, isGuitar) {
+  const letter = c.note[0];
+  const held = c.syl === '–';
+  const chordBadge = isGuitar && c.chord
+    ? `<span class="chord-badge" style="--k:${CHORDS[c.chord].color}">${c.chord}</span>`
+    : '';
+  return `<div class="cell ${held ? 'held' : ''}" data-note="${c.note}" data-line="${li}" data-cell="${ci}">
+    ${chordBadge}
+    <span class="dot" style="--k:${NOTE_COLORS[letter]}"><b>${letter}</b><i>${FINGERS[letter]}</i></span>
+    <span class="syl">${c.syl}</span>
+  </div>`;
+}
+
+function renderChordKey(song) {
+  const used = [...new Set(song.lines.flatMap((l) => l.cells.map((c) => c.chord)).filter(Boolean))];
+  return `<div class="chord-key">
+    <h3>🎸 Chords in this song</h3>
+    <div class="chord-key-row">
+      ${used.map((ch) => `
+        <div class="chord-key-item">
+          <span class="chord-badge big" style="--k:${CHORDS[ch].color}">${ch}</span>
+          <span class="chord-key-spot">${CHORDS[ch].spot}</span>
+        </div>`).join('')}
+    </div>
+    <p class="legend-tip">Strum only the bottom 3 thin strings (G, B, e).</p>
+  </div>`;
+}
+
+function beatMs(song) {
+  return (60000 / song.bpm) / songbookView.tempo;
+}
+
+function playKidLine(song, li, countIn = true) {
+  stopPlayback();
+  const step = beatMs(song);
+  const cells = song.lines[li].cells;
+  const startAfter = countIn ? runCountIn(song, 4) : 0;
+  cells.forEach((c, ci) => {
+    later(() => {
+      playNote(c.note, 0, currentInstrument);
+      highlightCell(li, ci);
+    }, startAfter + ci * step);
+  });
+  later(stopPlayback, startAfter + cells.length * step + 400);
+}
+
+function playKidSong(song) {
+  stopPlayback();
+  const step = beatMs(song);
+  let t = runCountIn(song, song.beats);
+  song.lines.forEach((line, li) => {
+    line.cells.forEach((c, ci) => {
+      const at = t + ci * step;
+      later(() => {
+        playNote(c.note, 0, currentInstrument);
+        highlightCell(li, ci);
+      }, at);
+    });
+    t += line.cells.length * step + step; // a breath between lines
+  });
+  later(stopPlayback, t + 400);
+}
+
+function runCountIn(song, beats) {
+  const step = beatMs(song);
+  for (let i = 0; i < beats; i++) {
+    later(() => { playClick(); flashCountIn(beats - i); }, i * step);
+  }
+  return beats * step;
+}
+
+function flashCountIn(n) {
+  let el = $('#count-in');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'count-in';
+    el.className = 'count-in';
+    document.body.appendChild(el);
+  }
+  el.textContent = n;
+  el.classList.remove('pulse');
+  void el.offsetWidth;
+  el.classList.add('pulse');
+  later(() => el.remove(), 600);
+}
+
+function highlightCell(li, ci) {
+  document.querySelectorAll('.cell.active').forEach((el) => el.classList.remove('active'));
+  const el = document.querySelector(`.cell[data-line="${li}"][data-cell="${ci}"]`);
+  if (!el) return;
+  el.classList.add('active');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+}
+
+// ---------- Rhythm trainer ----------
+let rhythm = null;
+
+function renderRhythm() {
+  stopPlayback();
+  stopRhythm();
+  app.innerHTML = `
+    <h1 class="page-title">🥁 Rhythm Time</h1>
+    <p class="muted big-sub">Feel the beat with your hands and your feet!</p>
+    <div class="rhythm-modes">
+      <button class="rmode" data-mode="beat">
+        <span class="rmode-icon">👏</span>
+        <span><b>Steady Beat</b><i>Tap along with the drum. Keep it even!</i></span>
+      </button>
+      <button class="rmode" data-mode="echo">
+        <span class="rmode-icon">🔁</span>
+        <span><b>Echo Me</b><i>I clap a pattern. You clap it back.</i></span>
+      </button>
+      <button class="rmode" data-mode="length">
+        <span class="rmode-icon">🐛</span>
+        <span><b>Long or Short</b><i>Is that a short "ta" or a long "ta-aa"?</i></span>
+      </button>
+    </div>`;
+
+  document.querySelectorAll('.rmode').forEach((b) => {
+    b.onclick = () => {
+      if (b.dataset.mode === 'beat') startSteadyBeat();
+      if (b.dataset.mode === 'echo') startEcho();
+      if (b.dataset.mode === 'length') startLongShort();
+    };
+  });
+}
+
+function stopRhythm() {
+  if (rhythm?.timers) rhythm.timers.forEach(clearTimeout);
+  if (rhythm?.raf) cancelAnimationFrame(rhythm.raf);
+  rhythm = null;
+}
+
+function rhythmShell(title, body) {
+  app.innerHTML = `
+    <div class="kid-song-top">
+      <button class="icon-btn big-back" id="r-back">←</button>
+      <div class="kid-song-title">${title}</div>
+    </div>
+    ${body}`;
+  $('#r-back').onclick = () => renderRhythm();
+}
+
+// --- Steady beat: metronome you tap along with ---
+function startSteadyBeat(bpm = 80) {
+  stopRhythm();
+  const BARS = 4, BEATS = 4;
+  rhythm = { timers: [], bpm, total: BARS * BEATS, started: null, taps: 0, good: 0 };
+
+  rhythmShell('👏 Steady Beat', `
+    <div class="beat-tempo">
+      <button class="seg-btn" data-bpm="60">🐢 Slow</button>
+      <button class="seg-btn on" data-bpm="80">🚶 Walk</button>
+      <button class="seg-btn" data-bpm="110">🐇 Quick</button>
+    </div>
+    <div class="beat-dots" id="beat-dots">
+      ${Array.from({ length: BEATS }, (_, i) => `<div class="beat-dot" data-b="${i}">${i + 1}</div>`).join('')}
+    </div>
+    <div class="beat-readout"><span id="beat-msg">Tap the big button on every drum hit</span></div>
+    <button class="tap-pad" id="tap-pad">TAP</button>
+    <div class="beat-score">Great taps: <b id="beat-good">0</b> / <span id="beat-total">${BARS * BEATS}</span></div>
+  `);
+
+  document.querySelectorAll('.seg-btn').forEach((b) => {
+    b.onclick = () => startSteadyBeat(Number(b.dataset.bpm));
+  });
+  if (bpm !== 80) {
+    document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('on', Number(b.dataset.bpm) === bpm));
+  }
+
+  const step = 60000 / bpm;
+  const pad = $('#tap-pad');
+  rhythm.started = performance.now() + 600;
+
+  for (let i = 0; i < BARS * BEATS; i++) {
+    const at = 600 + i * step;
+    rhythm.timers.push(setTimeout(() => {
+      playClick();
+      const dots = document.querySelectorAll('.beat-dot');
+      dots.forEach((d) => d.classList.remove('on'));
+      const dot = dots[i % BEATS];
+      if (dot) dot.classList.add('on');
+    }, at));
+  }
+  rhythm.timers.push(setTimeout(() => finishSteadyBeat(), 600 + BARS * BEATS * step + step));
+
+  pad.onpointerdown = () => {
+    if (!rhythm) return;
+    const now = performance.now();
+    const elapsed = now - rhythm.started;
+    const off = Math.abs(elapsed - Math.round(elapsed / step) * step);
+    rhythm.taps++;
+    const msg = $('#beat-msg');
+    pad.classList.remove('hit-great', 'hit-ok', 'hit-miss');
+    if (off < step * 0.15) {
+      rhythm.good++; pad.classList.add('hit-great'); msg.textContent = '🌟 Perfect!'; playCorrect();
+    } else if (off < step * 0.3) {
+      rhythm.good++; pad.classList.add('hit-ok'); msg.textContent = '👍 Nice!';
+    } else {
+      pad.classList.add('hit-miss'); msg.textContent = '🙂 Keep listening…';
+    }
+    $('#beat-good').textContent = rhythm.good;
+    setTimeout(() => pad.classList.remove('hit-great', 'hit-ok', 'hit-miss'), 200);
+  };
+}
+
+function finishSteadyBeat() {
+  if (!rhythm) return;
+  const { good, total } = rhythm;
+  const pct = Math.round((good / total) * 100);
+  const stars = pct >= 80 ? 3 : pct >= 55 ? 2 : pct >= 30 ? 1 : 0;
+  awardRhythm(stars, 'Steady Beat', `${good} of ${total} taps on the beat`);
+}
+
+// --- Echo: hear a pattern, tap it back ---
+function startEcho(round = 1) {
+  stopRhythm();
+  const bpm = 80, step = 60000 / bpm;
+  const len = Math.min(3 + round, 6);
+  const pattern = Array.from({ length: len }, (_, i) => (i === 0 ? 1 : (Math.random() < 0.7 ? 1 : 0)));
+  rhythm = { timers: [], pattern, step, taps: [], round, phase: 'listen' };
+
+  rhythmShell('🔁 Echo Me', `
+    <div class="echo-round">Round ${round}</div>
+    <div class="echo-pattern" id="echo-pattern">
+      ${pattern.map((p, i) => `<div class="echo-cell ${p ? 'clap' : 'rest'}" data-i="${i}">${p ? '👏' : '🤫'}</div>`).join('')}
+    </div>
+    <div class="beat-readout"><span id="echo-msg">Listen first…</span></div>
+    <button class="tap-pad" id="tap-pad" disabled>TAP</button>
+    <button class="btn secondary" id="echo-replay">🔊 Play it again</button>
+  `);
+
+  const playPattern = () => {
+    rhythm.phase = 'listen';
+    $('#tap-pad').disabled = true;
+    $('#echo-msg').textContent = 'Listen first…';
+    pattern.forEach((p, i) => {
+      rhythm.timers.push(setTimeout(() => {
+        const cell = document.querySelector(`.echo-cell[data-i="${i}"]`);
+        if (cell) { cell.classList.add('on'); setTimeout(() => cell.classList.remove('on'), step * 0.6); }
+        if (p) playClick();
+      }, i * step));
+    });
+    rhythm.timers.push(setTimeout(() => {
+      rhythm.phase = 'tap';
+      rhythm.taps = [];
+      rhythm.tapStart = performance.now();
+      $('#tap-pad').disabled = false;
+      $('#echo-msg').textContent = 'Your turn — clap it back!';
+      // Judge anyway if they stop short, so the round can never stall.
+      rhythm.timers.push(setTimeout(() => {
+        if (rhythm?.phase === 'tap') judgeEcho();
+      }, len * step + 2500));
+    }, len * step + 600));
+  };
+
+  $('#echo-replay').onclick = playPattern;
+  $('#tap-pad').onpointerdown = () => {
+    if (!rhythm || rhythm.phase !== 'tap') return;
+    playClick();
+    rhythm.taps.push(performance.now() - rhythm.tapStart);
+    const expected = pattern.filter(Boolean).length;
+    if (rhythm.taps.length >= expected) setTimeout(judgeEcho, 400);
+  };
+
+  playPattern();
+}
+
+function judgeEcho() {
+  if (!rhythm || rhythm.phase !== 'tap') return;
+  rhythm.phase = 'judging';
+  const { pattern, step, taps, round } = rhythm;
+  const wanted = pattern.map((p, i) => (p ? i * step : null)).filter((v) => v !== null);
+  const offsets = wanted.map((w, i) => Math.abs((taps[i] ?? 1e9) - w));
+  const close = offsets.filter((o) => o < step * 0.45).length;
+  const msg = $('#echo-msg');
+
+  if (close === wanted.length) {
+    msg.textContent = '🎉 You got it!';
+    playCorrect();
+    if (round >= 4) return awardRhythm(3, 'Echo Me', 'You echoed every pattern!');
+    rhythm.timers.push(setTimeout(() => startEcho(round + 1), 1200));
+  } else {
+    msg.textContent = `🙂 ${close} of ${wanted.length} — try that one again`;
+    playWrong();
+    rhythm.timers.push(setTimeout(() => startEcho(round), 1400));
+  }
+}
+
+// --- Long or short ---
+function startLongShort(score = 0, asked = 0) {
+  stopRhythm();
+  rhythm = { timers: [] };
+  const isLong = Math.random() < 0.5;
+
+  rhythmShell('🐛 Long or Short', `
+    <div class="ls-progress">Question ${asked + 1} of 6 · ⭐ ${score}</div>
+    <button class="listen big" id="ls-play">🔊</button>
+    <p class="ls-hint">A short sound is <b>ta</b>. A long sound is <b>ta-aa</b>.</p>
+    <div class="ls-options">
+      <button class="ls-opt" data-v="short">🐜<span>Short — ta</span></button>
+      <button class="ls-opt" data-v="long">🐛<span>Long — ta-aa</span></button>
+    </div>
+    <div class="beat-readout"><span id="ls-msg"></span></div>
+  `);
+
+  const play = () => tone(440, 0, isLong ? 0.9 : 0.18, 0.3);
+  $('#ls-play').onclick = play;
+  rhythm.timers.push(setTimeout(play, 300));
+
+  document.querySelectorAll('.ls-opt').forEach((b) => {
+    b.onclick = () => {
+      const right = (b.dataset.v === 'long') === isLong;
+      $('#ls-msg').textContent = right ? '🌟 Yes!' : (isLong ? 'That one was long 🐛' : 'That one was short 🐜');
+      right ? playCorrect() : playWrong();
+      document.querySelectorAll('.ls-opt').forEach((x) => (x.disabled = true));
+      b.classList.add(right ? 'right' : 'wrong');
+      const next = score + (right ? 1 : 0);
+      rhythm.timers.push(setTimeout(() => {
+        if (asked + 1 >= 6) awardRhythm(next >= 5 ? 3 : next >= 4 ? 2 : next >= 2 ? 1 : 0, 'Long or Short', `${next} of 6 correct`);
+        else startLongShort(next, asked + 1);
+      }, 1100));
+    };
+  });
+}
+
+function awardRhythm(stars, title, detail) {
+  stopRhythm();
+  const xp = stars * 10;
+  state.xp += xp;
+  touchStreak();
+  const unlocked = checkBadges();
+  saveState();
+  updateStats();
+
+  app.innerHTML = `
+    <section class="results">
+      <div class="big">${stars >= 2 ? '🎉' : '💪'}</div>
+      <h2>${title}</h2>
+      <div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+      <p class="result-detail">${detail}</p>
+      <p class="result-detail">+${xp} XP</p>
+      ${unlocked.map((b) => `<div class="badge"><div class="icon">${b.icon}</div><div><h4>${b.title}</h4><p>${b.desc}</p></div></div>`).join('')}
+      <div class="result-buttons">
+        <button class="btn" id="again">🔄 Play again</button>
+        <button class="btn secondary" id="back-rhythm">Back to Rhythm</button>
+      </div>
+    </section>`;
+  $('#again').onclick = () => {
+    if (title.includes('Steady')) startSteadyBeat();
+    else if (title.includes('Echo')) startEcho();
+    else startLongShort();
+  };
+  $('#back-rhythm').onclick = () => renderRhythm();
+}
+
 // ---------- Navigation ----------
 function go(tab) {
+  stopPlayback();
+  stopRhythm();
   document.querySelectorAll('.tabbar button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'songbook') renderSongbook();
+  if (tab === 'rhythm') renderRhythm();
   if (tab === 'learn') renderLearn();
   if (tab === 'piano') renderPiano();
   if (tab === 'dashboard') renderDashboard();
-  if (tab === 'badges') renderBadges();
   window.scrollTo(0, 0);
 }
 
@@ -1323,7 +1939,7 @@ document.addEventListener('click', (e) => {
 });
 
 updateStats();
-go('learn');
+go('songbook');
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

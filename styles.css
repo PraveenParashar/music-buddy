@@ -856,3 +856,241 @@ main { max-width: 520px; margin: 0 auto; padding: 16px; }
   color: #6b4c9a; font-style: italic; font-weight: 600;
   padding: 8px 12px;
 }
+
+/* ============================================================
+   Kids mode (ages 4–7): songbook, colour dots, rhythm trainer
+   ============================================================ */
+
+.big-sub { font-size: 15px; margin: 0 0 16px; }
+
+/* --- Song list --- */
+.kid-song-grid { display: grid; gap: 12px; }
+.kid-song-card {
+  display: grid; grid-template-columns: 56px 1fr auto;
+  align-items: center; gap: 14px; width: 100%;
+  background: #fff; border: 3px solid var(--line); border-radius: 20px;
+  padding: 14px; cursor: pointer; text-align: left; font: inherit;
+  box-shadow: 0 4px 0 var(--line); transition: transform .12s, border-color .12s;
+}
+.kid-song-card:active { transform: translateY(4px); box-shadow: 0 0 0 var(--line); }
+.kid-song-card:hover { border-color: var(--blue); }
+.kid-song-icon { font-size: 40px; text-align: center; }
+.kid-song-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.kid-song-name { font-size: 17px; font-weight: 800; color: var(--text); }
+.kid-song-meta { font-size: 13px; color: var(--muted); }
+.kid-song-stars { font-size: 16px; color: var(--orange); letter-spacing: 1px; }
+
+/* --- Colour dot (shared by legend, songbook) --- */
+.dot {
+  position: relative; display: inline-flex;
+  align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 50%;
+  background: var(--k); color: #fff; flex: none;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .22);
+}
+.dot b { font-size: 20px; font-weight: 800; line-height: 1; }
+.dot i {
+  position: absolute; right: -3px; bottom: -3px;
+  width: 19px; height: 19px; border-radius: 50%;
+  background: #fff; color: var(--text);
+  font-size: 11px; font-weight: 800; font-style: normal;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--k);
+}
+
+/* --- Sticker legend --- */
+.sticker-legend {
+  margin-top: 26px; background: #fff; border: 2px solid var(--line);
+  border-radius: 18px; padding: 16px;
+}
+.sticker-legend h3 { margin: 0 0 12px; font-size: 16px; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.legend-item {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 4px; width: 70px;
+}
+.legend-name { font-size: 12px; font-weight: 700; }
+.legend-finger { font-size: 11px; color: var(--muted); }
+.legend-tip { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+
+/* --- Song detail header + toolbar --- */
+.kid-song-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.big-back { font-size: 30px; line-height: 1; color: var(--text); }
+.kid-song-title { font-size: 20px; font-weight: 800; }
+
+.kid-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.seg { display: flex; background: #ececec; border-radius: 14px; padding: 4px; gap: 4px; }
+.seg button {
+  border: 0; background: none; font: inherit; font-weight: 700; font-size: 14px;
+  padding: 8px 14px; border-radius: 10px; cursor: pointer; color: var(--muted);
+}
+.seg button.on { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+
+.kid-tip {
+  background: #fff8e1; border-left: 5px solid var(--orange);
+  border-radius: 0 12px 12px 0; padding: 12px 14px;
+  font-size: 14px; margin: 0 0 16px;
+}
+
+/* --- Guitar chord key --- */
+.chord-key {
+  background: #fff; border: 2px solid var(--line);
+  border-radius: 18px; padding: 16px; margin-bottom: 16px;
+}
+.chord-key h3 { margin: 0 0 12px; font-size: 16px; }
+.chord-key-row { display: grid; gap: 10px; }
+.chord-key-item { display: flex; align-items: center; gap: 12px; }
+.chord-key-spot { font-size: 13px; color: var(--muted); }
+.chord-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 30px; height: 24px; padding: 0 8px; border-radius: 12px;
+  background: var(--k); color: #fff; font-size: 13px; font-weight: 800;
+}
+.chord-badge.big { min-width: 44px; height: 32px; font-size: 15px; }
+
+/* --- Song lines of dots --- */
+.kid-lines { display: grid; gap: 14px; }
+.kid-section {
+  font-size: 13px; font-weight: 800; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--blue); margin-top: 6px;
+}
+.kid-line {
+  display: grid; grid-template-columns: 40px 1fr; gap: 10px;
+  align-items: center; background: #fff;
+  border: 2px solid var(--line); border-radius: 16px; padding: 12px 10px;
+}
+.line-play {
+  width: 36px; height: 36px; border-radius: 50%; border: 0;
+  background: var(--blue); color: #fff; font-size: 14px; cursor: pointer;
+  box-shadow: 0 3px 0 #1590cc;
+}
+.line-play:active { transform: translateY(3px); box-shadow: none; }
+.cells {
+  display: flex; gap: 10px; overflow-x: auto;
+  padding: 4px 2px 6px; scrollbar-width: thin;
+}
+.cell {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  flex: none; cursor: pointer; position: relative; padding-top: 2px;
+  border-radius: 12px; transition: transform .12s, background .12s;
+}
+.cell .chord-badge { margin-bottom: 2px; }
+.syl { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.cell.held .syl { color: var(--muted); }
+.cell.held .dot { opacity: .55; }
+.cell.poke { transform: scale(1.12); }
+.cell.active { background: #fff3bf; transform: scale(1.14); }
+.cell.active .dot { box-shadow: 0 0 0 4px #ffd43b, 0 3px 0 rgba(0,0,0,.22); }
+
+.kid-actions { display: grid; gap: 10px; margin-top: 22px; }
+.kid-actions .btn { margin-top: 0; }
+
+/* --- Count-in overlay --- */
+.count-in {
+  position: fixed; inset: 0; z-index: 50; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 140px; font-weight: 900; color: var(--green);
+  text-shadow: 0 6px 0 rgba(0, 0, 0, .12);
+}
+.count-in.pulse { animation: countPop .45s ease-out forwards; }
+@keyframes countPop {
+  0% { transform: scale(.5); opacity: 0; }
+  35% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+
+/* ============================================================
+   Rhythm trainer
+   ============================================================ */
+
+.rhythm-modes { display: grid; gap: 14px; }
+.rmode {
+  display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 14px;
+  background: #fff; border: 3px solid var(--line); border-radius: 20px;
+  padding: 16px; cursor: pointer; text-align: left; font: inherit;
+  box-shadow: 0 4px 0 var(--line);
+}
+.rmode:active { transform: translateY(4px); box-shadow: none; }
+.rmode:hover { border-color: var(--orange); }
+.rmode-icon { font-size: 40px; text-align: center; }
+.rmode b { display: block; font-size: 17px; }
+.rmode i { display: block; font-size: 13px; color: var(--muted); font-style: normal; margin-top: 2px; }
+
+.beat-tempo { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+.seg-btn {
+  border: 2px solid var(--line); background: #fff; border-radius: 14px;
+  padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; color: var(--muted);
+}
+.seg-btn.on { border-color: var(--green); color: var(--green); background: #f3fbe9; }
+
+.beat-dots { display: flex; gap: 14px; justify-content: center; margin: 24px 0; }
+.beat-dot {
+  width: 58px; height: 58px; border-radius: 50%;
+  background: #e9e9e9; color: #b0b0b0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 800; transition: transform .08s, background .08s;
+}
+.beat-dot.on { background: var(--green); color: #fff; transform: scale(1.18); }
+
+.beat-readout { text-align: center; min-height: 28px; font-size: 17px; font-weight: 700; }
+
+.tap-pad {
+  display: block; width: 100%; max-width: 280px; margin: 20px auto;
+  aspect-ratio: 1; border-radius: 50%; border: 0;
+  background: var(--blue); color: #fff; font-size: 34px; font-weight: 900;
+  letter-spacing: 3px; cursor: pointer; box-shadow: 0 8px 0 #1590cc;
+  user-select: none; touch-action: manipulation;
+}
+.tap-pad:active { transform: translateY(6px); box-shadow: 0 2px 0 #1590cc; }
+.tap-pad:disabled { background: #d4d4d4; box-shadow: 0 8px 0 #bdbdbd; }
+.tap-pad.hit-great { background: var(--green); box-shadow: 0 8px 0 var(--green-d); }
+.tap-pad.hit-ok { background: var(--orange); box-shadow: 0 8px 0 #d97d00; }
+.tap-pad.hit-miss { background: var(--red); box-shadow: 0 8px 0 #d13c3c; }
+
+.beat-score { text-align: center; font-size: 17px; }
+.beat-score b { color: var(--green); font-size: 22px; }
+
+.echo-round {
+  text-align: center; font-size: 15px; font-weight: 800;
+  color: var(--blue); text-transform: uppercase; letter-spacing: 1px;
+}
+.echo-pattern { display: flex; gap: 12px; justify-content: center; margin: 22px 0; flex-wrap: wrap; }
+.echo-cell {
+  width: 56px; height: 56px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; background: #f0f0f0; border: 3px solid var(--line);
+  transition: transform .1s, background .1s;
+}
+.echo-cell.rest { opacity: .45; }
+.echo-cell.on { background: #fff3bf; border-color: var(--orange); transform: scale(1.15); }
+
+.ls-progress { text-align: center; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+.listen.big { width: 110px; height: 110px; font-size: 44px; margin: 10px auto; }
+.ls-hint { text-align: center; font-size: 15px; color: var(--muted); }
+.ls-options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; }
+.ls-opt {
+  background: #fff; border: 3px solid var(--line); border-radius: 20px;
+  padding: 20px 10px; font: inherit; font-weight: 800; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-size: 38px; box-shadow: 0 4px 0 var(--line);
+}
+.ls-opt span { font-size: 14px; }
+.ls-opt:active { transform: translateY(4px); box-shadow: none; }
+.ls-opt.right { border-color: var(--green); background: #f3fbe9; }
+.ls-opt.wrong { border-color: var(--red); background: #fff0f0; }
+.ls-opt:disabled { cursor: default; }
+
+/* Finger number sticker on the main keyboard */
+.key-finger {
+  position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--k); color: #fff;
+  font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.kid-song-chords { display: flex; gap: 4px; align-items: center; }
+.kid-song-chords i {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--k); display: block;
+}
